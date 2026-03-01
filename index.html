@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ordinaria — Calculadora de Jornada Urgencias</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:         #0d1117;
+      --surface:    #161b22;
+      --surface2:   #1c2330;
+      --border:     #2a3441;
+      --accent:     #e8513a;
+      --accent2:    #f0a04b;
+      --green:      #3fb950;
+      --blue:       #58a6ff;
+      --purple:     #a371f7;
+      --text:       #e6edf3;
+      --text-muted: #7d8590;
+      --text-dim:   #3d4a5c;
+      --radius:     10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* HEADER */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      background: var(--surface);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo-mark {
+      width: 34px; height: 34px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 800; color: white; flex-shrink: 0;
+    }
+    header h1 { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.5px; }
+    .header-right { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
+    .header-sep { width: 1px; height: 20px; background: var(--border); margin: 0 0.2rem; }
+    .period-pill {
+      display: flex; align-items: center; gap: 0.4rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.3rem 0.75rem;
+      font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--text-muted);
+    }
+    .period-pill span { color: var(--text); font-weight: 500; }
+    select {
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); font-family: 'DM Mono', monospace;
+      font-size: 0.8rem; padding: 0.35rem 0.5rem;
+      border-radius: 6px; cursor: pointer; transition: border 0.2s;
+    }
+    select:focus { outline: none; border-color: var(--accent); }
+    @media (max-width: 620px) { .period-pill { display: none; } }
+
+    /* LAYOUT */
+    .container { max-width: 980px; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.15rem; margin-bottom: 1.15rem; }
+    @media (max-width: 680px) { .grid2 { grid-template-columns: 1fr; } }
+
+    /* SECTION LABEL */
+    .section-label {
+      font-size: 0.62rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--text-dim); margin-bottom: 0.65rem; padding-left: 0.1rem;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.35rem;
+      animation: fadeUp 0.35s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(14px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .card-header { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 1.1rem; }
+    .badge { width: 8px; height: 8px; border-radius: 50%; flex-shrink:0; }
+    .badge-semana { background: var(--accent); }
+    .badge-finde  { background: var(--accent2); }
+    .badge-otras  { background: var(--green); }
+    .badge-blue   { background: var(--blue); }
+    .badge-purple { background: var(--purple); }
+    .card-title { font-size: 0.72rem; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-muted); }
+    .card-tag { margin-left: auto; font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--text-muted); border: 1px solid var(--border); padding: 0.16rem 0.42rem; border-radius: 4px; }
+    .sep { border: none; border-top: 1px solid var(--border); margin: 0.45rem 0 0.85rem; }
+
+    /* ROWS */
+    .row { display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.65rem; }
+    .row .label-wrap { flex: 1; min-width: 0; }
+    .row .label-wrap > span:first-child { font-size: 0.85rem; display: block; }
+    .hint { font-family: 'DM Mono', monospace; font-size: 0.67rem; color: var(--text-dim); margin-top: 1px; display: block; }
+    input[type="number"], input[type="text"] {
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); font-family: 'DM Mono', monospace;
+      font-size: 0.9rem; padding: 0.4rem 0.5rem;
+      border-radius: 6px; text-align: center; transition: border 0.2s;
+      -moz-appearance: textfield;
+    }
+    input[type="number"] { width: 68px; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(232,81,58,0.12); }
+    .hours-chip {
+      font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--text-muted);
+      background: var(--surface2); border: 1px solid var(--border);
+      padding: 0.22rem 0.4rem; border-radius: 5px; min-width: 48px; text-align: center; flex-shrink: 0;
+    }
+    .partial { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--accent2); min-width: 46px; text-align: right; flex-shrink: 0; }
+    .row-custom .label-custom {
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); font-family: 'DM Mono', monospace;
+      font-size: 0.74rem; padding: 0.4rem 0.5rem;
+      border-radius: 6px; width: 105px; flex-shrink: 0;
+    }
+    .row-custom .label-custom:focus { outline: none; border-color: var(--accent); }
+    .row-custom input[type="number"] { width: 50px; }
+
+    /* RESULT PANEL */
+    .result-panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.4rem 1.6rem;
+      display: grid; grid-template-columns: auto 1px 1fr 1px 1fr;
+      gap: 0 1.35rem; align-items: center;
+      margin-bottom: 1.15rem; position: relative; overflow: hidden;
+    }
+    .result-panel::before {
+      content:''; position: absolute; top:0; left:0;
+      width: 3px; height: 100%;
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+    }
+    .period-block { display: flex; flex-direction: column; gap: 0.2rem; padding-right: 0.5rem; }
+    .period-month { font-family: 'DM Mono', monospace; font-size: 1.75rem; font-weight: 500; color: var(--text); line-height: 1; }
+    .period-year  { font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--text-muted); }
+    .divider-v { background: var(--border); width: 1px; align-self: stretch; }
+    .result-block { display: flex; flex-direction: column; gap: 0.25rem; }
+    .result-label { font-size: 0.62rem; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: var(--text-muted); }
+    .result-value { font-family: 'DM Mono', monospace; font-size: 2.2rem; font-weight: 500; line-height: 1; color: var(--text); transition: color 0.3s; }
+    .result-value.ok   { color: var(--green); }
+    .result-value.over { color: var(--accent2); }
+    .result-sub  { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--text-muted); }
+    .ref-note    { margin-top: 0.3rem; font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--text-dim); line-height: 1.5; }
+    @media (max-width: 580px) {
+      .result-panel { grid-template-columns: 1fr; gap: 1rem 0; }
+      .divider-v { height: 1px; width: 100%; }
+    }
+
+    /* PROGRESS */
+    .progress-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.4rem; margin-bottom: 1.15rem; }
+    .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; }
+    .progress-title { font-size: 0.65rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); }
+    .progress-meta { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--text); }
+    .progress-track { height: 7px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.45s cubic-bezier(.4,0,.2,1); width: 0%; }
+    .progress-fill.done { background: linear-gradient(90deg, var(--green), #2da44e); }
+
+    /* INFO NOTE */
+    .info-note { background: rgba(232,81,58,0.06); border: 1px solid rgba(232,81,58,0.2); border-radius: 8px; padding: 0.8rem 1rem; font-size: 0.78rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.15rem; }
+    .info-note strong { color: var(--text); }
+
+    /* RESET BTN */
+    .btn-reset { background: transparent; border: 1px solid var(--border); color: var(--text-muted); font-family: 'Syne', sans-serif; font-size: 0.76rem; font-weight: 600; padding: 0.52rem 1.1rem; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+    .btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* LEY CARD */
+    .ley-card { background: var(--surface); border: 1px solid rgba(88,166,255,0.22); border-radius: var(--radius); padding: 1.4rem; margin-bottom: 1.15rem; animation: fadeUp 0.4s ease 0.1s both; }
+    .ley-intro { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.1rem; }
+    .ley-intro strong { color: var(--text); }
+    .ley-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-bottom: 1rem; }
+    .ley-table th { font-size: 0.62rem; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; color: var(--text-muted); padding: 0 0 0.6rem; text-align: left; border-bottom: 1px solid var(--border); }
+    .ley-table td { padding: 0.52rem 0.5rem 0.52rem 0; border-bottom: 1px solid var(--text-dim); vertical-align: top; color: var(--text-muted); line-height: 1.4; }
+    .ley-table tr:last-child td { border-bottom: none; }
+    .h-val { font-family: 'DM Mono', monospace; font-size: 0.88rem; color: var(--blue) !important; font-weight: 500; white-space: nowrap; }
+    .ley-note { font-size: 0.76rem; color: var(--text-dim); line-height: 1.7; background: var(--surface2); border-radius: 7px; padding: 0.7rem 0.9rem; }
+    .ley-note strong { color: var(--text-muted); }
+
+    /* REFORM CARD */
+    .reform-card { background: var(--surface); border: 1px solid rgba(163,113,247,0.22); border-radius: var(--radius); padding: 1.4rem; margin-bottom: 1.15rem; animation: fadeUp 0.4s ease 0.18s both; }
+    .reform-intro { font-size: 0.82rem; color: var(--text-muted); line-height: 1.65; margin-bottom: 1.1rem; }
+    .reform-intro strong { color: var(--text); }
+    .reform-calc { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.15rem; margin-bottom: 1.1rem; }
+    .reform-calc-title { font-size: 0.7rem; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.65rem; }
+    .reform-formula { font-family: 'DM Mono', monospace; font-size: 0.84rem; margin-bottom: 0.7rem; color: var(--text-muted); }
+    .reform-formula .val { color: var(--text); }
+    .reform-formula .res { color: var(--accent2); }
+    .reform-discounts { font-family: 'DM Mono', monospace; font-size: 0.73rem; color: var(--text-dim); line-height: 1.8; margin-bottom: 0.75rem; padding-left: 0.5rem; border-left: 2px solid var(--border); }
+    .reform-result-highlight { font-family: 'DM Mono', monospace; font-size: 0.9rem; color: var(--purple); font-weight: 500; }
+    .reform-result-sub { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.3rem; line-height: 1.5; }
+    .comp-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-bottom: 1rem; }
+    .comp-table th { font-size: 0.6rem; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; color: var(--text-muted); padding: 0 0.5rem 0.55rem 0; text-align: left; border-bottom: 1px solid var(--border); }
+    .comp-table td { padding: 0.5rem 0.5rem 0.5rem 0; border-bottom: 1px solid var(--text-dim); color: var(--text-muted); vertical-align: middle; }
+    .comp-table tr:last-child td { border-bottom: none; }
+    .h-val.current { color: var(--accent2) !important; }
+    .h-val.scs     { color: var(--blue) !important; }
+    .h-val.new     { color: var(--purple) !important; }
+    .reform-footer { font-size: 0.78rem; color: var(--text-muted); line-height: 1.65; background: rgba(163,113,247,0.06); border: 1px solid rgba(163,113,247,0.18); border-radius: 7px; padding: 0.75rem 0.95rem; }
+    .reform-footer strong { color: var(--text); }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-mark" style="font-size:0.7rem;letter-spacing:-0.5px">SUH</div>
+  <h1>Ordinaria</h1>
+  <div class="header-right">
+    <select id="sel-mes">
+      <option value="0">Enero</option><option value="1">Febrero</option>
+      <option value="2">Marzo</option><option value="3">Abril</option>
+      <option value="4">Mayo</option><option value="5">Junio</option>
+      <option value="6">Julio</option><option value="7">Agosto</option>
+      <option value="8">Septiembre</option><option value="9">Octubre</option>
+      <option value="10">Noviembre</option><option value="11">Diciembre</option>
+    </select>
+    <select id="sel-anio"></select>
+    <div class="header-sep"></div>
+    <div class="period-pill">Periodo&nbsp;<span id="disp-mes">—</span>&nbsp;<span id="disp-anio">—</span></div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="info-note">
+    Introduce el <strong>número de veces</strong> que realizas cada tipo de turno en el mes seleccionado.
+    Referencia: <strong>SCS turno rotatorio → 1.537 h/año · ~128 h/mes</strong>. El total y la proyección anual se actualizan en tiempo real.
+  </div>
+
+  <!-- RESULT PANEL -->
+  <div class="result-panel">
+    <div class="period-block">
+      <div class="period-month" id="disp-mes2">—</div>
+      <div class="period-year"  id="disp-anio2">—</div>
+    </div>
+    <div class="divider-v"></div>
+    <div class="result-block">
+      <div class="result-label">Total mensual</div>
+      <div class="result-value" id="totalMes">0</div>
+      <div class="result-sub">horas registradas</div>
+      <div class="ref-note">ref. SCS rotatorio: 128 h/mes</div>
+    </div>
+    <div class="divider-v"></div>
+    <div class="result-block">
+      <div class="result-label">Proyección anual</div>
+      <div class="result-value" id="totalAnio">0</div>
+      <div class="result-sub">estimación × 12</div>
+      <div class="ref-note">
+        objetivo reforma 35 h:<br>1.520 – 1.540 h efectivas/año
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-header">
+      <span class="progress-title">Cobertura jornada ordinaria mensual (ref. 128 h)</span>
+      <span class="progress-meta" id="pctLabel">0 h / 128 h &nbsp;·&nbsp; 0 %</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- TURNOS -->
+  <div class="section-label">Registro de turnos</div>
+  <div class="grid2">
+
+    <!-- Entre semana -->
+    <div class="card">
+      <div class="card-header">
+        <div class="badge badge-semana"></div>
+        <div class="card-title">Entre semana</div>
+        <div class="card-tag">L – V</div>
+      </div>
+
+      <div class="row">
+        <div class="label-wrap"><span>Refuerzo</span><span class="hint">= 12 h</span></div>
+        <div class="hours-chip">12 h</div>
+        <input type="number" id="n_refuerzo" min="0" value="0" />
+        <div class="partial" id="p_refuerzo">0 h</div>
+      </div>
+
+      <div class="row">
+        <div class="label-wrap"><span>Extra</span><span class="hint">= 14 h</span></div>
+        <div class="hours-chip">14 h</div>
+        <input type="number" id="n_extra" min="0" value="0" />
+        <div class="partial" id="p_extra">0 h</div>
+      </div>
+
+      <div class="row">
+        <div class="label-wrap"><span>Guardia</span><span class="hint">14 h + 7 h libranza = 21 h</span></div>
+        <div class="hours-chip">21 h</div>
+        <input type="number" id="n_guardia" min="0" value="0" />
+        <div class="partial" id="p_guardia">0 h</div>
+      </div>
+
+      <div class="row">
+        <div class="label-wrap"><span>Turno mañana</span><span class="hint">= 7 h</span></div>
+        <div class="hours-chip">7 h</div>
+        <input type="number" id="n_maniana" min="0" value="0" />
+        <div class="partial" id="p_maniana">0 h</div>
+      </div>
+
+      <hr class="sep" />
+
+      <div class="row row-custom">
+        <div class="label-wrap"><span>Turno personalizado</span><span class="hint">nombre · h · nº veces</span></div>
+        <input type="text"   class="label-custom" id="custom_nombre" placeholder="Nombre" />
+        <input type="number" id="custom_horas"  min="0" value="0" placeholder="h" />
+        <input type="number" id="custom_veces"  min="0" value="0" />
+        <div class="partial" id="p_custom">0 h</div>
+      </div>
+    </div>
+
+    <!-- Fin de semana -->
+    <div class="card">
+      <div class="card-header">
+        <div class="badge badge-finde"></div>
+        <div class="card-title">Fin de semana</div>
+        <div class="card-tag">Sáb · Dom</div>
+      </div>
+
+      <div class="row">
+        <div class="label-wrap"><span>Libranza sábado</span><span class="hint">= 7 h</span></div>
+        <div class="hours-chip">7 h</div>
+        <input type="number" id="n_sabado" min="0" value="0" />
+        <div class="partial" id="p_sabado">0 h</div>
+      </div>
+
+      <div class="row">
+        <div class="label-wrap"><span>Libranza domingo</span><span class="hint">= 7 h</span></div>
+        <div class="hours-chip">7 h</div>
+        <input type="number" id="n_domingo" min="0" value="0" />
+        <div class="partial" id="p_domingo">0 h</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OTRAS SITUACIONES -->
+  <div class="card" style="margin-bottom:1.15rem">
+    <div class="card-header">
+      <div class="badge badge-otras"></div>
+      <div class="card-title">Otras situaciones</div>
+      <div class="card-tag">permisos · formación</div>
+    </div>
+    <div class="grid2" style="gap:0.7rem; margin-bottom:0">
+      <div class="row">
+        <div class="label-wrap"><span>Vacaciones</span><span class="hint">días × 7 h</span></div>
+        <div class="hours-chip">7 h</div>
+        <input type="number" id="n_vacaciones" min="0" value="0" />
+        <div class="partial" id="p_vacaciones">0 h</div>
+      </div>
+      <div class="row">
+        <div class="label-wrap"><span>Asuntos propios (moscosos)</span><span class="hint">días × 7 h</span></div>
+        <div class="hours-chip">7 h</div>
+        <input type="number" id="n_moscosos" min="0" value="0" />
+        <div class="partial" id="p_moscosos">0 h</div>
+      </div>
+      <div class="row">
+        <div class="label-wrap"><span>Canosos</span><span class="hint">días × 7 h</span></div>
+        <div class="hours-chip">7 h</div>
+        <input type="number" id="n_canosos" min="0" value="0" />
+        <div class="partial" id="p_canosos">0 h</div>
+      </div>
+      <div class="row row-custom">
+        <div class="label-wrap"><span>Otros (protocolos, comisiones…)</span><span class="hint">concepto · h · nº veces</span></div>
+        <input type="text"   class="label-custom" id="otros_nombre" placeholder="Concepto" />
+        <input type="number" id="otros_horas"  min="0" value="0" placeholder="h" />
+        <input type="number" id="otros_veces"  min="0" value="0" />
+        <div class="partial" id="p_otros">0 h</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex; justify-content:flex-end; margin-bottom:2.25rem">
+    <button class="btn-reset" onclick="resetAll()">↺ Reiniciar</button>
+  </div>
+
+  <!-- ORDEN SAN/16/2015 -->
+  <div class="section-label">Marco normativo · SCS</div>
+  <div class="ley-card">
+    <div class="card-header">
+      <div class="badge badge-blue"></div>
+      <div class="card-title">Orden SAN/16/2015 — Servicio Cántabro de Salud</div>
+      <div class="card-tag">BOC · 12 feb 2015</div>
+    </div>
+    <div class="ley-intro">
+      Con efectos de <strong>1 de enero de 2015</strong>, la jornada ordinaria del personal al servicio de
+      Instituciones Sanitarias del SCS queda fijada en cómputo anual en el siguiente número de horas efectivas de trabajo:
+    </div>
+    <table class="ley-table">
+      <thead>
+        <tr><th style="width:44%">Modalidad</th><th style="width:16%">Horas anuales</th><th>Observaciones</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Turno diurno</td><td class="h-val">1.652 h</td><td>—</td></tr>
+        <tr><td>Turno rotatorio</td><td class="h-val">1.537 h</td><td>42 noches efectivas o ponderación correspondiente</td></tr>
+        <tr><td>Turno nocturno</td><td class="h-val">1.477 h</td><td>—</td></tr>
+        <tr>
+          <td>SUAP modelo ordinario<span style="color:var(--text-dim);font-size:0.67rem;display:block;margin-top:2px">L–V 17:00–09:00 · Sáb/Dom/Fest 09:00–09:00</span></td>
+          <td class="h-val">1.514 h</td><td>—</td>
+        </tr>
+        <tr>
+          <td>SUAP modelo especial — médicos / enfermería<span style="color:var(--text-dim);font-size:0.67rem;display:block;margin-top:2px">Abierto 24 h todos los días del año</span></td>
+          <td class="h-val">1.535 h</td><td>—</td>
+        </tr>
+        <tr><td>SUAP modelo especial — celador</td><td class="h-val">1.514 h</td><td>—</td></tr>
+        <tr><td>Centro Coordinador de Urgencias + UME (061)</td><td class="h-val">1.527 h</td><td>—</td></tr>
+      </tbody>
+    </table>
+    <div class="ley-note">
+      · Podrán imputarse <strong>7 horas</strong> a actividades de formación y capacitación realizadas fuera del horario ordinario de trabajo.<br>
+      · En caso de que la normativa estatal básica dispusiese la recuperación del sexto día de permiso por asuntos particulares, se reducirá en <strong>7 horas</strong> la jornada fijada.
+    </div>
+  </div>
+
+  <!-- REFORMA 35H -->
+  <div class="section-label">Reforma en tramitación · Estatuto Marco</div>
+  <div class="reform-card">
+    <div class="card-header">
+      <div class="badge badge-purple"></div>
+      <div class="card-title">Proyecto de reforma Ley 55/2003 — Jornada 35 h/semana</div>
+      <div class="card-tag">en tramitación</div>
+    </div>
+    <div class="reform-intro">
+      Según el proyecto de reforma del Estatuto Marco del personal estatutario de los servicios de salud, si finalmente
+      se fija la jornada ordinaria en <strong>35 horas semanales</strong>, el cálculo sería:
+    </div>
+    <div class="reform-calc">
+      <div class="reform-calc-title">📌 Cálculo teórico</div>
+      <div class="reform-formula">
+        <span class="val">35 h</span>/semana × <span class="val">52 semanas</span> = <span class="res">1.820 h/año</span> (brutas)
+      </div>
+      <div class="reform-discounts">
+        Descuentos aplicables:<br>
+        − Vacaciones &nbsp;(30 días naturales ≈ 22 días laborables)<br>
+        − Festivos nacionales y autonómicos<br>
+        − Asuntos propios (si aplican)<br>
+        − Días adicionales por antigüedad (si aplican)
+      </div>
+      <div class="reform-result-highlight">👉 Jornada efectiva real estimada: 1.520 – 1.540 h anuales</div>
+      <div class="reform-result-sub">La cifra exacta depende del calendario laboral concreto de cada año y de cómo se computen festivos y permisos.</div>
+    </div>
+
+    <table class="comp-table">
+      <thead>
+        <tr><th style="width:46%">Régimen</th><th style="width:16%">H/semana</th><th>H anuales efectivas (aprox.)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Estatuto Marco vigente (máximo)</td><td class="h-val current">37,5 h</td><td class="h-val current">1.640 – 1.650 h</td></tr>
+        <tr><td>SCS turno diurno actual</td><td class="h-val scs">—</td><td class="h-val scs">1.652 h</td></tr>
+        <tr><td>SCS turno rotatorio actual</td><td class="h-val scs">—</td><td class="h-val scs">1.537 h</td></tr>
+        <tr><td>SCS SUAP modelo especial médicos/enf.</td><td class="h-val scs">—</td><td class="h-val scs">1.535 h</td></tr>
+        <tr><td><strong>Proyecto nuevo Estatuto Marco</strong></td><td class="h-val new">35 h</td><td class="h-val new">1.520 – 1.540 h</td></tr>
+      </tbody>
+    </table>
+
+    <div class="reform-footer">
+      📌 <strong>Importante para Urgencias:</strong> Esto sería la jornada ordinaria <em>estructural</em>.
+      Aparte está el límite europeo de <strong>48 h semanales</strong> de promedio incluyendo guardias
+      (Directiva europea de tiempo de trabajo), que el proyecto quiere reducir progresivamente a <strong>45 h semanales</strong>.
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const REF_ANUAL = 1537;
+  const REF_MES   = Math.round(REF_ANUAL / 12); // 128
+
+  const MESES_CORTOS = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+
+  // Poblar selector año
+  const hoy = new Date();
+  const selAnio = document.getElementById('sel-anio');
+  const selMes  = document.getElementById('sel-mes');
+  for (let y = hoy.getFullYear() - 2; y <= hoy.getFullYear() + 3; y++) {
+    const o = document.createElement('option');
+    o.value = y; o.textContent = y;
+    selAnio.appendChild(o);
+  }
+  selAnio.value = hoy.getFullYear();
+  selMes.value  = hoy.getMonth();
+
+  function actualizarPeriodo() {
+    const m = parseInt(selMes.value);
+    const y = selAnio.value;
+    document.getElementById('disp-mes').textContent   = MESES_CORTOS[m];
+    document.getElementById('disp-anio').textContent  = y;
+    document.getElementById('disp-mes2').textContent  = MESES_CORTOS[m];
+    document.getElementById('disp-anio2').textContent = y;
+    calcular();
+  }
+  selMes.addEventListener('change',  actualizarPeriodo);
+  selAnio.addEventListener('change', actualizarPeriodo);
+
+  const campos = [
+    { id:'n_refuerzo',   h:12, pid:'p_refuerzo'   },
+    { id:'n_extra',      h:14, pid:'p_extra'       },
+    { id:'n_guardia',    h:21, pid:'p_guardia'     },
+    { id:'n_maniana',    h:7,  pid:'p_maniana'     },
+    { id:'n_sabado',     h:7,  pid:'p_sabado'      },
+    { id:'n_domingo',    h:7,  pid:'p_domingo'     },
+    { id:'n_vacaciones', h:7,  pid:'p_vacaciones'  },
+    { id:'n_moscosos',   h:7,  pid:'p_moscosos'    },
+    { id:'n_canosos',    h:7,  pid:'p_canosos'     },
+  ];
+
+  function getCustom(hId, vId, pid) {
+    const h = parseFloat(document.getElementById(hId)?.value) || 0;
+    const v = parseInt(document.getElementById(vId)?.value)   || 0;
+    const t = +(h * v).toFixed(1);
+    document.getElementById(pid).textContent = t + ' h';
+    return t;
+  }
+
+  function calcular() {
+    let total = 0;
+    for (const c of campos) {
+      const n = parseInt(document.getElementById(c.id).value) || 0;
+      const s = n * c.h;
+      document.getElementById(c.pid).textContent = s + ' h';
+      total += s;
+    }
+    total += getCustom('custom_horas', 'custom_veces', 'p_custom');
+    total += getCustom('otros_horas',  'otros_veces',  'p_otros');
+    total  = +total.toFixed(1);
+
+    const proyAnual = +(total * 12).toFixed(1);
+
+    const vMes  = document.getElementById('totalMes');
+    const vAnio = document.getElementById('totalAnio');
+    vMes.textContent  = total;
+    vAnio.textContent = proyAnual;
+
+    vMes.className  = 'result-value' + (total > REF_MES * 1.1 ? ' over' : total >= REF_MES ? ' ok' : '');
+    vAnio.className = 'result-value' + (proyAnual >= REF_ANUAL ? ' ok' : proyAnual >= 1520 ? ' over' : '');
+
+    const pct  = Math.min((total / REF_MES) * 100, 100);
+    const fill = document.getElementById('progressFill');
+    fill.style.width = pct + '%';
+    fill.className   = 'progress-fill' + (pct >= 100 ? ' done' : '');
+    document.getElementById('pctLabel').textContent =
+      total + ' h / ' + REF_MES + ' h  ·  ' + pct.toFixed(1) + ' %';
+  }
+
+  function resetAll() {
+    document.querySelectorAll('input[type="number"]').forEach(i => i.value = 0);
+    document.querySelectorAll('input[type="text"]').forEach(i => i.value = '');
+    calcular();
+  }
+
+  document.querySelectorAll('input').forEach(i => i.addEventListener('input', calcular));
+  actualizarPeriodo();
+</script>
+</body>
+</html>
